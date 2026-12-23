@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MPI Persamaan Lingkaran & Kedudukan Titik | MA Al-Islam Teaga Biru</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans / Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        glass: 'rgba(255, 255, 255, 0.72)',
+                        glassBorder: 'rgba(255, 255, 255, 0.85)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- MathJax v3 Configuration & Script -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <!-- jsPDF & html2canvas for PDF/PNG Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Wajib: MathJax Inline Fix */
+        mjx-container[jax="SVG"] { display: inline-block !important; vertical-align: middle; }
+        mjx-container[jax="SVG"] > svg { display: inline !important; vertical-align: middle; }
+
+        /* Dynamic Font Scaling Variable */
+        :root {
+            --base-font-size: 16px;
+        }
+        html {
+            font-size: var(--base-font-size);
+            scroll-behavior: smooth;
+        }
+
+        /* Cerah Liquid Glass Theme ala iOS */
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 30%, #e0e7ff 65%, #fce7f3 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #1e293b;
+        }
+
+        /* Animated Ambient Blobs */
+        .bg-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            z-index: -1;
+            opacity: 0.65;
+            animation: floatBlob 14s infinite alternate ease-in-out;
+        }
+        .blob-1 { width: 320px; height: 320px; background: #7dd3fc; top: -60px; left: -60px; }
+        .blob-2 { width: 380px; height: 380px; background: #c4b5fd; bottom: -80px; right: -80px; animation-delay: -5s; }
+        .blob-3 { width: 260px; height: 260px; background: #fbcfe8; top: 45%; left: 50%; transform: translate(-50%, -50%); animation-delay: -9s; }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(35px, 25px) scale(1.08); }
+        }
+
+        /* Liquid Glass Card */
+        .liquid-glass {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .liquid-glass-subtle {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 4px 20px 0 rgba(31, 38, 135, 0.05);
+        }
+
+        .liquid-btn {
+            background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35), inset 0 1px 1px rgba(255,255,255,0.4);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .liquid-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(79, 70, 229, 0.45);
+        }
+        .liquid-btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .circle-icon-btn {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+            transition: all 0.2s ease;
+        }
+        .circle-icon-btn:hover {
+            transform: scale(1.08);
+            background: #ffffff;
+        }
+
+        /* Screen Transition */
+        .screen {
+            display: none;
+            animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+
+        /* Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+            height: 6px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4f46e5;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+    <!-- Ambient Background Blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <!-- ==========================================
+         TAHAP 1: SPLASH SCREEN
+    =========================================== -->
+    <div id="screen-splash" class="screen active fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center" style="display: flex;">
+        <div class="liquid-glass rounded-[2.5rem] p-8 sm:p-12 max-w-md w-full flex flex-col items-center">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white/80 shadow-md p-2 flex items-center justify-center mb-6 border border-white">
+                <img src="https://iili.io/cY8xGQtT.png" alt="Logo MA Al-Islam Teaga Biru"
+                     class="w-full h-full object-contain rounded-2xl"
+                     onerror="this.onerror=null; this.src='https://placehold.co/150x150/e0f2fe/0284c7?text=MA+Al-Islam';">
+            </div>
+            <span class="px-3 py-1 rounded-full bg-indigo-100/80 text-indigo-700 text-xs font-bold tracking-wider uppercase mb-3">
+                Media Pembelajaran Interaktif
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-tight mb-2">
+                Persamaan Lingkaran &amp; Kedudukan Titik
+            </h1>
+            <p class="text-sm font-medium text-slate-600 mb-8">MA Al-Islam Teaga Biru • Fase F / Kelas XI</p>
+            
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-200/80 rounded-full h-2.5 overflow-hidden mb-3">
+                <div id="splash-progress" class="h-full bg-gradient-to-r from-sky-500 to-indigo-600 rounded-full transition-all duration-150" style="width: 0%;"></div>
+            </div>
+            <p id="splash-text" class="text-xs font-medium text-slate-500">Mempersiapkan ruang belajar yang ramah...</p>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         TAHAP 2: COVER APLIKASI
+    =========================================== -->
+    <div id="screen-cover" class="screen min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-8 relative">
+        <!-- Pojok Kanan Atas: 2 Tombol Lingkaran -->
+        <div class="fixed top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-3 z-30">
+            <button onclick="playSound('click'); openModal('modal-info')" title="Informasi Aplikasi"
+                    class="circle-icon-btn w-12 h-12 rounded-full flex items-center justify-center text-sky-700 text-lg font-bold">
+                <i class="fa-solid fa-info"></i>
+            </button>
+            <button onclick="playSound('click'); openModal('modal-profile')" title="Profil Pengembang"
+                    class="circle-icon-btn w-12 h-12 rounded-full flex items-center justify-center text-indigo-700 text-lg">
+                <i class="fa-solid fa-user"></i>
+            </button>
+        </div>
+
+        <div class="liquid-glass rounded-[2.5rem] p-7 sm:p-12 max-w-2xl w-full text-center flex flex-col items-center mt-8 sm:mt-0">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/90 shadow-sm p-2 mb-5 border border-white flex items-center justify-center">
+                <img src="https://iili.io/cY8xGQtT.png" alt="Logo MA Al-Islam Teaga Biru"
+                     class="w-full h-full object-contain rounded-xl"
+                     onerror="this.onerror=null; this.src='https://placehold.co/150x150/e0f2fe/0284c7?text=MA';">
+            </div>
+            
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/70 border border-white text-indigo-700 text-xs sm:text-sm font-semibold mb-4 shadow-sm">
+                <i class="fa-solid fa-heart text-rose-500"></i> Numerasi Inklusif • Kurikulum Berbasis Cinta
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-800 tracking-tight leading-tight mb-3">
+                Persamaan Lingkaran &amp; <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-indigo-600">Kedudukan Titik</span>
+            </h1>
+            
+            <p class="text-sm sm:text-base font-medium text-slate-600 mb-2">
+                Matematika • <span class="font-bold text-slate-800">Fase F / Kelas XI</span>
+            </p>
+            <p class="text-sm font-semibold text-sky-700 mb-8">
+                <i class="fa-solid fa-school mr-1.5"></i> MA Al-Islam Teaga Biru
+            </p>
+
+            <!-- Tombol Mulai Belajar Menonjol di Tengah -->
+            <button onclick="playSound('success'); goToIdentityOrMenu()"
+                    class="liquid-btn text-white font-bold text-base sm:text-lg px-10 py-4 rounded-full flex items-center gap-3">
+                <span>Mulai Belajar</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         TAHAP 3: FORM IDENTITAS SISWA
+    =========================================== -->
+    <div id="screen-identity" class="screen min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-8">
+        <div class="liquid-glass rounded-[2rem] p-7 sm:p-10 max-w-md w-full">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-100 to-indigo-100 text-indigo-600 flex items-center justify-center text-2xl mx-auto mb-3 border border-white shadow-sm">
+                    <i class="fa-solid fa-id-card"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-800">Kenalan Dulu Yuk!</h2>
+                <p class="text-sm text-slate-600 mt-1">Data tersimpan otomatis di perangkatmu agar progres belajar tetap terjaga.</p>
+            </div>
+
+            <form id="form-identity" onsubmit="saveIdentity(event)" class="space-y-4">
+                <div>
+                    <label for="input-nama" class="block text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
+                    <input type="text" id="input-nama" required placeholder="Contoh: Ahmad Fauzan"
+                           class="w-full px-4 py-3.5 rounded-2xl bg-white/85 border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition text-slate-800 font-medium">
+                </div>
+                <div>
+                    <label for="input-kelas" class="block text-sm font-bold text-slate-700 mb-1.5">Kelas</label>
+                    <input type="text" id="input-kelas" required placeholder="Contoh: XI IPA 1 / XI-A"
+                           class="w-full px-4 py-3.5 rounded-2xl bg-white/85 border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition text-slate-800 font-medium">
+                </div>
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="playSound('click'); showScreen('screen-cover')"
+                            class="w-1/3 py-3.5 rounded-2xl bg-white/70 hover:bg-white text-slate-700 font-bold border border-slate-200 transition">
+                        Kembali
+                    </button>
+                    <button type="submit"
+                            class="w-2/3 liquid-btn text-white font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2">
+                        Simpan &amp; Lanjut <i class="fa-solid fa-chevron-right text-sm"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         TAHAP 4: SELAMAT DATANG & PETUNJUK
+    =========================================== -->
+    <div id="screen-welcome" class="screen min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-8">
+        <div class="liquid-glass rounded-[2rem] p-7 sm:p-10 max-w-2xl w-full">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-100 to-amber-100 text-rose-500 flex items-center justify-center text-2xl shrink-0 border border-white shadow-sm">
+                    <i class="fa-solid fa-hands-clapping"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Selamat Datang</p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">
+                        Halo, <span id="welcome-nama">Siswa</span>!
+                    </h2>
+                    <p class="text-sm font-medium text-slate-600">Kelas: <span id="welcome-kelas" class="font-bold text-slate-800">-</span></p>
+                </div>
+            </div>
+
+            <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-4 mb-6 text-sm text-slate-700 leading-relaxed">
+                <i class="fa-solid fa-heart text-rose-500 mr-1.5"></i>
+                <strong>Pesan Hangat:</strong> Di sini setiap proses berpikirmu sangat dihargai. Tidak apa-apa jika mencoba berkali-kali—belajar matematika itu tentang menemukan pola dengan hati yang tenang.
+            </div>
+
+            <h3 class="text-base font-bold text-slate-800 mb-3"><i class="fa-solid fa-compass text-indigo-600 mr-2"></i>Petunjuk Penggunaan Singkat:</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7 text-sm">
+                <div class="liquid-glass-subtle rounded-2xl p-3.5 flex gap-3 items-start">
+                    <span class="w-7 h-7 rounded-full bg-sky-600 text-white font-bold flex items-center justify-center text-xs shrink-0">1</span>
+                    <p class="text-slate-700">Mulai dari menu <strong>Belajar</strong> untuk membuka gembok menu berikutnya secara berurutan.</p>
+                </div>
+                <div class="liquid-glass-subtle rounded-2xl p-3.5 flex gap-3 items-start">
+                    <span class="w-7 h-7 rounded-full bg-purple-600 text-white font-bold flex items-center justify-center text-xs shrink-0">2</span>
+                    <p class="text-slate-700">Uji pemahamanmu melalui aktivitas seru di menu <strong>Bermain</strong> dan <strong>Berlatih</strong>.</p>
+                </div>
+                <div class="liquid-glass-subtle rounded-2xl p-3.5 flex gap-3 items-start">
+                    <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-xs shrink-0">3</span>
+                    <p class="text-slate-700">Gunakan panel <strong>Pengaturan</strong> (Font &amp; Volume) di bagian atas Menu Utama agar nyaman.</p>
+                </div>
+                <div class="liquid-glass-subtle rounded-2xl p-3.5 flex gap-3 items-start">
+                    <span class="w-7 h-7 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center text-xs shrink-0">4</span>
+                    <p class="text-slate-700">Selesaikan semua tahap untuk mengunduh <strong>Laporan Progres (PDF)</strong> &amp; <strong>Sertifikat</strong>.</p>
+                </div>
+            </div>
+
+            <button onclick="playSound('success'); enterMainMenu()"
+                    class="w-full liquid-btn text-white font-bold text-base sm:text-lg py-4 rounded-2xl flex items-center justify-center gap-2">
+                Masuk ke Menu Utama <i class="fa-solid fa-rocket"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         TAHAP 5: MENU UTAMA & GLOBAL TOOLBAR
+    =========================================== -->
+    <div id="screen-main" class="screen min-h-screen w-full pb-12">
+        <!-- Global Sticky Topbar -->
+        <header class="sticky top-0 z-30 px-3 sm:px-6 pt-3 pb-2">
+            <div class="max-w-5xl mx-auto liquid-glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <!-- Info Siswa -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="truncate">
+                        <p id="header-nama" class="text-xs sm:text-sm font-bold text-slate-800 truncate">Nama Siswa</p>
+                        <p class="text-[11px] text-slate-500 font-medium"><span id="header-kelas">Kelas</span> • <span id="header-poin" class="text-indigo-600 font-bold">0 Poin</span></p>
+                    </div>
+                </div>
+
+                <!-- Global Controls -->
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <!-- Font Size -->
+                    <div class="flex items-center bg-white/80 rounded-xl border border-slate-200 px-1 py-0.5" title="Atur Ukuran Teks">
+                        <button onclick="changeFontSize(-1)" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">A-</button>
+                        <button onclick="changeFontSize(1)" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center">A+</button>
+                    </div>
+
+                    <!-- Volume Button -->
+                    <button onclick="playSound('click'); openModal('modal-audio')" title="Pengaturan Volume"
+                            class="w-9 h-9 rounded-xl bg-white/80 hover:bg-white border border-slate-200 text-slate-700 flex items-center justify-center transition">
+                        <i id="header-vol-icon" class="fa-solid fa-volume-high text-indigo-600 text-sm"></i>
+                    </button>
+
+                    <!-- Progres & PDF -->
+                    <button onclick="playSound('click'); openProgressModal()" title="Progres Belajar & Ekspor PDF"
+                            class="px-3 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold text-xs flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span class="hidden sm:inline">Progres</span>
+                    </button>
+
+                    <!-- Sertifikat -->
+                    <button onclick="playSound('click'); openCertificateModal()" title="Sertifikat Penghargaan"
+                            class="px-3 h-9 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 font-bold text-xs flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-award"></i>
+                        <span class="hidden sm:inline">Sertifikat</span>
+                    </button>
+
+                    <!-- Reset -->
+                    <button onclick="playSound('click'); openModal('modal-reset')" title="Reset Progres"
+                            class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 flex items-center justify-center transition">
+                        <i class="fa-solid fa-rotate-right text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Menu Hub -->
+        <main id="main-hub" class="max-w-5xl mx-auto px-4 sm:px-6 pt-6">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Menu Utama Pembelajaran</h2>
+                    <p class="text-sm text-slate-600 mt-1">Pilih aktivitas secara berurutan untuk membuka semua tahap.</p>
+                </div>
+                <div class="liquid-glass-subtle rounded-2xl px-4 py-2 flex items-center gap-3">
+                    <span class="text-xs font-bold text-slate-600">Progres Total:</span>
+                    <div class="w-24 sm:w-32 bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                        <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                    <span id="overall-progress-text" class="text-xs font-extrabold text-indigo-700">0%</span>
+                </div>
+            </div>
+
+            <!-- 4 Menu Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                <!-- 1. BELAJAR -->
+                <button onclick="openModule('belajar')" id="card-belajar"
+                        class="liquid-glass rounded-[1.75rem] p-6 text-left hover:scale-[1.02] transition-all flex flex-col justify-between group border-2 border-white">
+                    <div class="flex items-start justify-between w-full mb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-sky-200">
+                            <i class="fa-solid fa-book-open-reader"></i>
+                        </div>
+                        <span id="badge-belajar" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-700">
+                            <i class="fa-solid fa-lock-open mr-1"></i> Terbuka
+                        </span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-800 group-hover:text-sky-700 transition">1. Belajar</h3>
+                        <p class="text-sm text-slate-600 mt-1">Visualisasi interaktif unsur lingkaran, persamaan lingkaran, &amp; kedudukan titik.</p>
+                    </div>
+                </button>
+
+                <!-- 2. BERMAIN -->
+                <button onclick="openModule('bermain')" id="card-bermain"
+                        class="liquid-glass rounded-[1.75rem] p-6 text-left transition-all flex flex-col justify-between group">
+                    <div class="flex items-start justify-between w-full mb-4">
+                        <div id="icon-bermain" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-400 to-indigo-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-indigo-200">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <span id="badge-bermain" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600">
+                            <i class="fa-solid fa-lock mr-1"></i> Terkunci
+                        </span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-800">2. Bermain</h3>
+                        <p class="text-sm text-slate-600 mt-1">Tebak posisi titik! Dalam, pada, atau di luar lingkaran dengan umpan balik cepat.</p>
+                    </div>
+                </button>
+
+                <!-- 3. BERLATIH -->
+                <button onclick="openModule('berlatih')" id="card-berlatih"
+                        class="liquid-glass rounded-[1.75rem] p-6 text-left transition-all flex flex-col justify-between group">
+                    <div class="flex items-start justify-between w-full mb-4">
+                        <div id="icon-berlatih" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-emerald-200">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </div>
+                        <span id="badge-berlatih" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600">
+                            <i class="fa-solid fa-lock mr-1"></i> Terkunci
+                        </span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-800">3. Berlatih</h3>
+                        <p class="text-sm text-slate-600 mt-1">5 soal variatif lengkap dengan petunjuk bertahap (scaffolding) dan pembahasan.</p>
+                    </div>
+                </button>
+
+                <!-- 4. REFERENSI -->
+                <button onclick="openModule('referensi')" id="card-referensi"
+                        class="liquid-glass rounded-[1.75rem] p-6 text-left hover:scale-[1.02] transition-all flex flex-col justify-between group">
+                    <div class="flex items-start justify-between w-full mb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-2xl shadow-lg shadow-amber-200">
+                            <i class="fa-solid fa-book-bookmark"></i>
+                        </div>
+                        <span id="badge-referensi" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">
+                            <i class="fa-solid fa-lock-open mr-1"></i> Terbuka
+                        </span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-800 group-hover:text-amber-700 transition">4. Referensi</h3>
+                        <p class="text-sm text-slate-600 mt-1">Glosarium rumus penting, ringkasan konsep, &amp; tips belajar inklusif.</p>
+                    </div>
+                </button>
+            </div>
+        </main>
+
+        <!-- ==========================================
+             MODUL 1: BELAJAR (Canvas Interaktif)
+        =========================================== -->
+        <section id="module-belajar" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-5">
+            <button onclick="backToHub()" class="mb-4 px-4 py-2 rounded-xl bg-white/80 hover:bg-white text-slate-700 font-bold text-sm shadow-sm border border-white inline-flex items-center gap-2 transition">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Menu Utama
+            </button>
+
+            <div class="liquid-glass rounded-[2rem] p-5 sm:p-8 space-y-6">
+                <div class="border-b border-slate-200/80 pb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Modul 1 • Eksplorasi Visual</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">Unsur &amp; Persamaan Lingkaran</h2>
+                    <p class="text-sm text-slate-600 mt-1">Geser slider di bawah untuk melihat bagaimana pusat $(a,b)$ dan jari-jari $r$ memengaruhi bentuk serta persamaan lingkaran.</p>
+                </div>
+
+                <!-- Interactive Canvas + Controls -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7 bg-white/90 rounded-2xl p-3 border border-slate-200 shadow-inner">
+                        <canvas id="canvas-belajar" class="w-full h-[300px] sm:h-[340px] rounded-xl block"></canvas>
+                        <div class="mt-3 p-3 rounded-xl bg-sky-50 border border-sky-100 text-center">
+                            <p class="text-xs font-bold text-sky-700 mb-1">Persamaan Lingkaran Saat Ini:</p>
+                            <div id="live-equation" class="text-base sm:text-lg font-bold text-slate-800">
+                                $$(x - 0)^2 + (y - 0)^2 = 4^2$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="liquid-glass-subtle rounded-2xl p-4 space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm font-bold mb-1">
+                                    <span class="text-slate-700">Pusat $x$ ($a$)</span>
+                                    <span id="val-a" class="text-indigo-600">0</span>
+                                </div>
+                                <input type="range" id="slider-a" min="-5" max="5" step="1" value="0" class="w-full" oninput="updateBelajarCanvas()">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm font-bold mb-1">
+                                    <span class="text-slate-700">Pusat $y$ ($b$)</span>
+                                    <span id="val-b" class="text-indigo-600">0</span>
+                                </div>
+                                <input type="range" id="slider-b" min="-5" max="5" step="1" value="0" class="w-full" oninput="updateBelajarCanvas()">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm font-bold mb-1">
+                                    <span class="text-slate-700">Jari-jari ($r$)</span>
+                                    <span id="val-r" class="text-rose-600">4</span>
+                                </div>
+                                <input type="range" id="slider-r" min="1" max="6" step="1" value="4" class="w-full" oninput="updateBelajarCanvas()">
+                            </div>
+                        </div>
+
+                        <!-- Ringkasan Materi Scaffolding -->
+                        <div class="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-4 text-sm text-slate-700 space-y-2">
+                            <h4 class="font-bold text-indigo-800"><i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i> Hubungan Unsur Lingkaran:</h4>
+                            <p>• <strong>Pusat $(a,b)$</strong> menentukan posisi tengah lingkaran di bidang Kartesius.</p>
+                            <p>• <strong>Jari-jari ($r$)</strong> adalah jarak tetap dari pusat ke setiap titik pada tepi lingkaran.</p>
+                            <p>• Jika titik $P(x_1, y_1)$ diuji ke $K = (x_1 - a)^2 + (y_1 - b)^2$:</p>
+                            <ul class="pl-4 space-y-1 text-xs sm:text-sm">
+                                <li>- $K &lt; r^2$ : titik di <strong>dalam</strong> lingkaran</li>
+                                <li>- $K = r^2$ : titik <strong>pada</strong> lingkaran</li>
+                                <li>- $K &gt; r^2$ : titik di <strong>luar</strong> lingkaran</li>
+                            </ul>
+                        </div>
+
+                        <button onclick="completeBelajar()" class="w-full liquid-btn text-white font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i> Saya Paham! Lanjut ke Bermain
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MODUL 2: BERMAIN (Gamifikasi Kedudukan Titik)
+        =========================================== -->
+        <section id="module-bermain" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-5">
+            <button onclick="backToHub()" class="mb-4 px-4 py-2 rounded-xl bg-white/80 hover:bg-white text-slate-700 font-bold text-sm shadow-sm border border-white inline-flex items-center gap-2 transition">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Menu Utama
+            </button>
+
+            <div class="liquid-glass rounded-[2rem] p-5 sm:p-8 text-center">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Modul 2 • Tantangan Seru</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">Tebak Kedudukan Titik!</h2>
+                <p class="text-sm text-slate-600 mt-1 mb-5">Amati titik $P$ terhadap lingkaran. Jawab 3 soal untuk membuka menu <strong>Berlatih</strong>!</p>
+
+                <div class="max-w-md mx-auto bg-white/90 rounded-2xl p-5 border border-slate-200 shadow-sm mb-5">
+                    <p class="text-xs font-bold text-slate-500 mb-2">Ronde <span id="game-round">1</span> / 3</p>
+                    <div id="game-question" class="text-base sm:text-lg font-bold text-slate-800 mb-3">
+                        Lingkaran $x^2 + y^2 = 25$. Di manakah titik $P(3, 4)$?
+                    </div>
+                    <p id="game-hint" class="text-xs text-indigo-600 bg-indigo-50 rounded-xl p-2 mb-4 hidden"></p>
+                    
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="answerGame('dalam')" class="py-3 px-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs sm:text-sm transition">
+                            Di Dalam
+                        </button>
+                        <button onclick="answerGame('pada')" class="py-3 px-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-xs sm:text-sm transition">
+                            Pada Garis
+                        </button>
+                        <button onclick="answerGame('luar')" class="py-3 px-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs sm:text-sm transition">
+                            Di Luar
+                        </button>
+                    </div>
+                </div>
+
+                <div id="game-feedback" class="text-sm font-bold min-h-[24px] mb-3"></div>
+                <button onclick="toggleGameHint()" class="text-xs font-bold text-indigo-600 hover:underline">
+                    <i class="fa-regular fa-lightbulb mr-1"></i> Butuh Petunjuk?
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MODUL 3: BERLATIH (Kuis Evaluasi & Scaffolding)
+        =========================================== -->
+        <section id="module-berlatih" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-5">
+            <button onclick="backToHub()" class="mb-4 px-4 py-2 rounded-xl bg-white/80 hover:bg-white text-slate-700 font-bold text-sm shadow-sm border border-white inline-flex items-center gap-2 transition">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Menu Utama
+            </button>
+
+            <div class="liquid-glass rounded-[2rem] p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-4 mb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Modul 3 • Evaluasi Inklusif</span>
+                        <h2 class="text-2xl font-extrabold text-slate-800">Latihan Soal Berbobot</h2>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-sm">
+                        Skor: <span id="quiz-score">0</span> / 100
+                    </div>
+                </div>
+
+                <div id="quiz-container">
+                    <!-- Dynamic Question Area -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MODUL 4: REFERENSI
+        =========================================== -->
+        <section id="module-referensi" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-5">
+            <button onclick="backToHub()" class="mb-4 px-4 py-2 rounded-xl bg-white/80 hover:bg-white text-slate-700 font-bold text-sm shadow-sm border border-white inline-flex items-center gap-2 transition">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Menu Utama
+            </button>
+
+            <div class="liquid-glass rounded-[2rem] p-5 sm:p-8 space-y-5">
+                <div class="border-b border-slate-200/80 pb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Modul 4 • Glosarium &amp; Sumber Belajar</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">Referensi &amp; Rangkuman Rumus</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white/80 rounded-2xl p-4 border border-white shadow-sm">
+                        <h3 class="font-bold text-indigo-700 mb-2">1. Lingkaran Berpusat di $O(0,0)$</h3>
+                        <p class="text-sm text-slate-700">$$x^2 + y^2 = r^2$$</p>
+                        <p class="text-xs text-slate-500 mt-2">Jari-jari lingkaran adalah $r = \sqrt{r^2}$.</p>
+                    </div>
+                    <div class="bg-white/80 rounded-2xl p-4 border border-white shadow-sm">
+                        <h3 class="font-bold text-sky-700 mb-2">2. Lingkaran Berpusat di $P(a,b)$</h3>
+                        <p class="text-sm text-slate-700">$$(x - a)^2 + (y - b)^2 = r^2$$</p>
+                        <p class="text-xs text-slate-500 mt-2">Persamaan baku untuk pusat sembarang.</p>
+                    </div>
+                    <div class="bg-white/80 rounded-2xl p-4 border border-white shadow-sm">
+                        <h3 class="font-bold text-emerald-700 mb-2">3. Bentuk Umum Persamaan</h3>
+                        <p class="text-sm text-slate-700">$$x^2 + y^2 + Ax + By + C = 0$$</p>
+                        <p class="text-xs text-slate-500 mt-2">Pusat $\left(-\frac{A}{2}, -\frac{B}{2}\right)$ dan $r = \sqrt{\frac{A^2}{4} + \frac{B^2}{4} - C}$.</p>
+                    </div>
+                    <div class="bg-white/80 rounded-2xl p-4 border border-white shadow-sm">
+                        <h3 class="font-bold text-rose-700 mb-2">4. Sumber Belajar</h3>
+                        <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
+                            <li>Buku Teks Matematika Kelas XI Kemendikbudristek (Kurikulum Merdeka).</li>
+                            <li>Modul Ajar Numerasi Inklusif MA Al-Islam Teaga Biru.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==========================================
+         MODALS (Info, Profil, Audio, Progres, Sertifikat, Reset)
+    =========================================== -->
+    
+    <!-- Modal Informasi -->
+    <div id="modal-info" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass bg-white/95 rounded-[2rem] p-6 sm:p-7 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-extrabold text-slate-800"><i class="fa-solid fa-circle-info text-sky-600 mr-2"></i>Informasi Media</h3>
+                <button onclick="closeModal('modal-info')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-700">
+                <p><strong>Mata Pelajaran:</strong> Matematika</p>
+                <p><strong>Fase / Kelas:</strong> Fase F / Kelas XI</p>
+                <p><strong>Materi Pokok:</strong> Persamaan Lingkaran &amp; Kedudukan Titik</p>
+                <p><strong>Jenis Media:</strong> MPI (Media Pembelajaran Interaktif)</p>
+                <div class="bg-sky-50 border border-sky-100 rounded-2xl p-4 mt-2">
+                    <p class="font-bold text-sky-800 mb-1">Tujuan Pembelajaran:</p>
+                    <p>1. Peserta didik mampu mengidentifikasi hubungan antara unsur-unsur lingkaran (titik pusat, jari-jari, persamaan lingkaran, dan kedudukan titik).</p>
+                </div>
+            </div>
+            <button onclick="closeModal('modal-info')" class="w-full mt-5 py-3 rounded-xl bg-slate-800 text-white font-bold">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Modal Profil Pengembang -->
+    <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass bg-white/95 rounded-[2rem] p-6 sm:p-7 max-w-sm w-full text-center">
+            <div class="flex justify-end mb-1">
+                <button onclick="closeModal('modal-profile')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="w-28 h-28 rounded-full mx-auto mb-4 p-1 bg-gradient-to-br from-sky-400 to-indigo-600 shadow-lg">
+                <img src="https://iili.io/vuqzigUR.png" alt="Siti Nurjannah, S.Pd"
+                     class="w-full h-full object-cover rounded-full bg-white"
+                     onerror="this.onerror=null; this.src='https://placehold.co/150x150/e0e7ff/4f46e5?text=SN';">
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-800">Siti Nurjannah, S.Pd</h3>
+            <p class="text-sm font-bold text-indigo-600 mt-1">MA Al-Islam Teaga Biru</p>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">Guru Matematika MA • Pengembang Media Digital Numerasi Inklusif</p>
+            <button onclick="closeModal('modal-profile')" class="w-full mt-6 py-3 rounded-xl bg-slate-800 text-white font-bold">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Modal Audio -->
+    <div id="modal-audio" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass bg-white/95 rounded-[2rem] p-6 max-w-xs w-full text-center">
+            <h3 class="text-lg font-extrabold text-slate-800 mb-4"><i class="fa-solid fa-volume-high text-indigo-600 mr-2"></i>Pengaturan Suara</h3>
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="toggleMute()" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <i id="modal-vol-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+                <input type="range" id="vol-slider" min="0" max="100" value="70" class="w-full" oninput="updateVolume(this.value)">
+                <span id="vol-text" class="text-xs font-bold text-slate-700 w-9 text-right">70%</span>
+            </div>
+            <button onclick="playSound('success'); closeModal('modal-audio')" class="w-full py-2.5 rounded-xl liquid-btn text-white font-bold text-sm">Simpan &amp; Tutup</button>
+        </div>
+    </div>
+
+    <!-- Modal Progres & Ekspor PDF -->
+    <div id="modal-progress" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass bg-white/95 rounded-[2rem] p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-extrabold text-slate-800">Progres Belajar</h3>
+                <button onclick="closeModal('modal-progress')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="progress-capture-area" class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3 text-sm">
+                <div class="text-center border-b pb-3">
+                    <p class="font-extrabold text-slate-800 text-base">Laporan Progres Belajar MPI</p>
+                    <p class="text-xs text-slate-500">MA Al-Islam Teaga Biru • Persamaan Lingkaran</p>
+                </div>
+                <p><strong>Nama:</strong> <span id="prog-nama">-</span></p>
+                <p><strong>Kelas:</strong> <span id="prog-kelas">-</span></p>
+                <p><strong>Total Poin:</strong> <span id="prog-poin" class="font-bold text-indigo-600">0</span></p>
+                <div class="space-y-2 pt-2">
+                    <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl"><span>1. Belajar</span><span id="status-belajar" class="font-bold text-xs">-</span></div>
+                    <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl"><span>2. Bermain</span><span id="status-bermain" class="font-bold text-xs">-</span></div>
+                    <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl"><span>3. Berlatih (Nilai)</span><span id="status-berlatih" class="font-bold text-xs">-</span></div>
+                </div>
+            </div>
+            <div class="mt-4 flex gap-2">
+                <button onclick="exportProgressPDF()" class="flex-1 liquid-btn text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-file-pdf"></i> Unduh PDF
+                </button>
+                <button onclick="closeModal('modal-progress')" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Sertifikat -->
+    <div id="modal-certificate" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass bg-white/95 rounded-[2rem] p-5 sm:p-6 max-w-2xl w-full max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-lg font-extrabold text-slate-800"><i class="fa-solid fa-award text-amber-500 mr-2"></i>Sertifikat Penghargaan</h3>
+                <button onclick="closeModal('modal-certificate')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div id="cert-locked-msg" class="hidden text-center py-8">
+                <i class="fa-solid fa-lock text-4xl text-slate-300 mb-3"></i>
+                <p class="font-bold text-slate-700">Sertifikat Belum Terbuka</p>
+                <p class="text-sm text-slate-500 mt-1">Selesaikan tahap <strong>Belajar</strong>, <strong>Bermain</strong>, dan <strong>Berlatih</strong> terlebih dahulu untuk mendapatkan sertifikat.</p>
+            </div>
+
+            <div id="cert-unlocked-area" class="hidden">
+                <div id="certificate-canvas-area" class="bg-gradient-to-br from-amber-50 via-white to-sky-50 border-8 border-double border-amber-400 rounded-2xl p-6 sm:p-10 text-center shadow-inner">
+                    <p class="text-xs font-bold tracking-[0.2em] uppercase text-amber-600 mb-2">MA Al-Islam Teaga Biru</p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-1">SERTIFIKAT PENGHARGAAN</h2>
+                    <p class="text-xs text-slate-500 mb-5">Diberikan dengan penuh apresiasi kepada:</p>
+                    <p id="cert-nama" class="text-2xl sm:text-3xl font-extrabold text-indigo-700 border-b-2 border-amber-300 inline-block px-6 pb-1 mb-2">Nama Siswa</p>
+                    <p class="text-sm font-semibold text-slate-600 mb-4">Kelas: <span id="cert-kelas">-</span></p>
+                    <p class="text-xs sm:text-sm text-slate-700 max-w-md mx-auto leading-relaxed mb-5">
+                        Telah menyelesaikan pembelajaran interaktif <strong>Persamaan Lingkaran &amp; Kedudukan Titik</strong> dengan penuh semangat dan nilai latihan <strong id="cert-nilai">0</strong>.
+                    </p>
+                    <div class="flex justify-between items-end text-xs text-slate-600 pt-4 border-t border-amber-200/70">
+                        <div class="text-left">
+                            <p id="cert-tanggal">-</p>
+                            <p class="font-bold text-slate-800">Kabupaten Gorontalo</p>
+                        </div>
+                        <div class="text-right">
+                            <p>Guru Matematika,</p>
+                            <p class="font-bold text-slate-800 mt-4">Siti Nurjannah, S.Pd</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button onclick="downloadCertPNG()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-image"></i> Unduh PNG
+                    </button>
+                    <button onclick="downloadCertPDF()" class="flex-1 liquid-btn text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-pdf"></i> Unduh PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Reset -->
+    <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="liquid-glass bg-white/95 rounded-[2rem] p-6 max-w-xs w-full text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-800">Reset Progres?</h3>
+            <p class="text-xs text-slate-600 mt-1 mb-5">Semua data nama, nilai, dan status terbuka akan dihapus dari perangkat ini.</p>
+            <div class="flex gap-2">
+                <button onclick="closeModal('modal-reset')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Batal</button>
+                <button onclick="confirmReset()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Ya, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-slate-800 text-white text-sm font-bold shadow-xl flex items-center gap-2">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-sky-400"></i>
+        <span id="toast-msg">Pesan</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // STATE & LOCAL STORAGE
+        // ==========================================
+        const STORAGE_KEY = 'mpi_lingkaran_kbc_v1';
+        let appState = {
+            nama: '',
+            kelas: '',
+            poin: 0,
+            belajarDone: false,
+            bermainDone: false,
+            berlatihDone: false,
+            nilaiBerlatih: 0,
+            volume: 70,
+            muted: false,
+            fontSize: 16
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) appState = { ...appState, ...JSON.parse(saved) };
+            } catch (e) { console.warn('LocalStorage error:', e); }
+            document.documentElement.style.setProperty('--base-font-size', appState.fontSize + 'px');
+            document.getElementById('vol-slider').value = appState.volume;
+            document.getElementById('vol-text').textContent = appState.volume + '%';
+            updateVolumeIcons();
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+            updateUI();
+        }
+
+        // ==========================================
+        // WEB AUDIO API SOUND EFFECTS
+        // ==========================================
+        let audioCtx = null;
+        function playSound(type) {
+            if (appState.muted || appState.volume <= 0) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const vol = (appState.volume / 100) * 0.15;
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+
+                if (type === 'click') {
+                    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'success') {
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.09);
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.18);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.35);
+                } else if (type === 'error') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(175, audioCtx.currentTime + 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+                }
+            } catch (e) {}
+        }
+
+        function updateVolume(val) {
+            appState.volume = Number(val);
+            appState.muted = appState.volume === 0;
+            document.getElementById('vol-text').textContent = appState.volume + '%';
+            updateVolumeIcons();
+            saveState();
+        }
+        function toggleMute() {
+            appState.muted = !appState.muted;
+            updateVolumeIcons();
+            saveState();
+        }
+        function updateVolumeIcons() {
+            const cls = (appState.muted || appState.volume === 0) ? 'fa-solid fa-volume-xmark text-rose-500' : 'fa-solid fa-volume-high text-indigo-600';
+            document.getElementById('header-vol-icon').className = cls + ' text-sm';
+            document.getElementById('modal-vol-icon').className = cls;
+        }
+
+        function changeFontSize(delta) {
+            appState.fontSize = Math.min(20, Math.max(13, appState.fontSize + delta));
+            document.documentElement.style.setProperty('--base-font-size', appState.fontSize + 'px');
+            saveState();
+            showToast(`Ukuran teks: ${appState.fontSize}px`);
+        }
+
+        // ==========================================
+        // NAVIGATION & MODALS
+        // ==========================================
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => {
+                s.classList.remove('active');
+                s.style.display = 'none';
+            });
+            const target = document.getElementById(id);
+            target.classList.add('active');
+            target.style.display = (id === 'screen-main') ? 'block' : 'flex';
+            typesetMath();
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); typesetMath(); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function typesetMath() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch(() => {});
+            }
+        }
+
+        // ==========================================
+        // SPLASH -> COVER -> IDENTITY -> WELCOME -> MAIN
+        // ==========================================
+        window.onload = function() {
+            loadState();
+            let pct = 0;
+            const bar = document.getElementById('splash-progress');
+            const interval = setInterval(() => {
+                pct += 10;
+                bar.style.width = pct + '%';
+                if (pct >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => showScreen('screen-cover'), 250);
+                }
+            }, 130);
+        };
+
+        function goToIdentityOrMenu() {
+            if (appState.nama && appState.kelas) {
+                updateUI();
+                showScreen('screen-welcome');
+            } else {
+                showScreen('screen-identity');
+            }
+        }
+
+        function saveIdentity(e) {
+            e.preventDefault();
+            appState.nama = document.getElementById('input-nama').value.trim();
+            appState.kelas = document.getElementById('input-kelas').value.trim();
+            saveState();
+            playSound('success');
+            showScreen('screen-welcome');
+        }
+
+        function enterMainMenu() {
+            updateUI();
+            backToHub();
+            showScreen('screen-main');
+        }
+
+        function updateUI() {
+            document.getElementById('welcome-nama').textContent = appState.nama || 'Siswa';
+            document.getElementById('welcome-kelas').textContent = appState.kelas || '-';
+            document.getElementById('header-nama').textContent = appState.nama || 'Siswa';
+            document.getElementById('header-kelas').textContent = appState.kelas || '-';
+            document.getElementById('header-poin').textContent = `${appState.poin} Poin`;
+
+            let doneCount = (appState.belajarDone ? 1 : 0) + (appState.bermainDone ? 1 : 0) + (appState.berlatihDone ? 1 : 0);
+            let pct = Math.round((doneCount / 3) * 100);
+            document.getElementById('overall-progress-bar').style.width = pct + '%';
+            document.getElementById('overall-progress-text').textContent = pct + '%';
+
+            // Badges & Sequential Lock
+            setBadge('badge-belajar', appState.belajarDone ? 'Selesai' : 'Terbuka', appState.belajarDone ? 'emerald' : 'sky');
+            setBadge('badge-bermain', appState.bermainDone ? 'Selesai' : (appState.belajarDone ? 'Terbuka' : 'Terkunci'), appState.bermainDone ? 'emerald' : (appState.belajarDone ? 'purple' : 'slate'));
+            setBadge('badge-berlatih', appState.berlatihDone ? 'Selesai' : (appState.bermainDone ? 'Terbuka' : 'Terkunci'), appState.berlatihDone ? 'emerald' : (appState.bermainDone ? 'emerald' : 'slate'));
+        }
+
+        function setBadge(id, text, color) {
+            const el = document.getElementById(id);
+            const icon = text === 'Selesai' ? 'fa-check' : (text === 'Terkunci' ? 'fa-lock' : 'fa-lock-open');
+            el.innerHTML = `<i class="fa-solid ${icon} mr-1"></i> ${text}`;
+            el.className = `px-3 py-1 rounded-full text-xs font-bold bg-${color}-100 text-${color}-700`;
+        }
+
+        function backToHub() {
+            ['module-belajar','module-bermain','module-berlatih','module-referensi'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('main-hub').classList.remove('hidden');
+            updateUI();
+        }
+
+        function openModule(mod) {
+            if (mod === 'bermain' && !appState.belajarDone) {
+                playSound('error');
+                showToast('Selesaikan menu Belajar dulu ya!');
+                return;
+            }
+            if (mod === 'berlatih' && !appState.bermainDone) {
+                playSound('error');
+                showToast('Selesaikan menu Bermain dulu ya!');
+                return;
+            }
+            playSound('click');
+            document.getElementById('main-hub').classList.add('hidden');
+            document.getElementById('module-' + mod).classList.remove('hidden');
+            if (mod === 'belajar') setTimeout(updateBelajarCanvas, 80);
+            if (mod === 'bermain') loadGameRound();
+            if (mod === 'berlatih') renderQuiz();
+            typesetMath();
+        }
+
+        // ==========================================
+        // MODUL 1: CANVAS INTERAKTIF BELAJAR
+        // ==========================================
+        function updateBelajarCanvas() {
+            const canvas = document.getElementById('canvas-belajar');
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width, h = rect.height;
+            const cx = w / 2, cy = h / 2;
+            const unit = Math.min(w, h) / 14;
+
+            const a = Number(document.getElementById('slider-a').value);
+            const b = Number(document.getElementById('slider-b').value);
+            const r = Number(document.getElementById('slider-r').value);
+
+            document.getElementById('val-a').textContent = a;
+            document.getElementById('val-b').textContent = b;
+            document.getElementById('val-r').textContent = r;
+
+            // Background Grid
+            ctx.clearRect(0, 0, w, h);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let x = -7; x <= 7; x++) {
+                ctx.beginPath(); ctx.moveTo(cx + x * unit, 0); ctx.lineTo(cx + x * unit, h); ctx.stroke();
+            }
+            for (let y = -7; y <= 7; y++) {
+                ctx.beginPath(); ctx.moveTo(0, cy + y * unit); ctx.lineTo(w, cy + y * unit); ctx.stroke();
+            }
+
+            // Axes
+            ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+            // Circle
+            const px = cx + a * unit;
+            const py = cy - b * unit;
+            ctx.beginPath();
+            ctx.arc(px, py, r * unit, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+            ctx.fill();
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Radius line
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + r * unit, py);
+            ctx.strokeStyle = '#e11d48';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Center dot
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#4f46e5';
+            ctx.fill();
+
+            // Labels
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 12px Inter';
+            ctx.fillText(`P(${a},${b})`, px - 18, py - 10);
+            ctx.fillStyle = '#e11d48';
+            ctx.fillText(`r=${r}`, px + (r * unit) / 2 - 10, py - 6);
+
+            // Live Equation
+            const xPart = a === 0 ? 'x^2' : (a > 0 ? `(x - ${a})^2` : `(x + ${Math.abs(a)})^2`);
+            const yPart = b === 0 ? 'y^2' : (b > 0 ? `(y - ${b})^2` : `(y + ${Math.abs(b)})^2`);
+            document.getElementById('live-equation').innerHTML = `$$${xPart} + ${yPart} = ${r * r}$$`;
+            typesetMath();
+        }
+
+        function completeBelajar() {
+            if (!appState.belajarDone) {
+                appState.belajarDone = true;
+                appState.poin += 25;
+                saveState();
+            }
+            playSound('success');
+            showToast('Hebat! Menu Bermain sekarang terbuka.');
+            backToHub();
+        }
+
+        // ==========================================
+        // MODUL 2: BERMAIN
+        // ==========================================
+        const gameData = [
+            { q: 'Lingkaran $x^2 + y^2 = 25$. Di manakah titik $P(3, 4)$?', ans: 'pada', hint: 'Hitung $3^2 + 4^2 = 9 + 16 = 25$. Bandingkan dengan $r^2 = 25$.' },
+            { q: 'Lingkaran $x^2 + y^2 = 16$. Di manakah titik $Q(2, 1)$?', ans: 'dalam', hint: 'Hitung $2^2 + 1^2 = 5$. Lebih kecil dari $16$.' },
+            { q: 'Lingkaran $(x-1)^2 + y^2 = 9$. Di manakah titik $R(5, 0)$?', ans: 'luar', hint: 'Hitung $(5-1)^2 + 0^2 = 16$. Lebih besar dari $9$.' }
+        ];
+        let currentGameIdx = 0;
+
+        function loadGameRound() {
+            const g = gameData[currentGameIdx];
+            document.getElementById('game-round').textContent = currentGameIdx + 1;
+            document.getElementById('game-question').innerHTML = g.q;
+            document.getElementById('game-hint').innerHTML = g.hint;
+            document.getElementById('game-hint').classList.add('hidden');
+            document.getElementById('game-feedback').textContent = '';
+            typesetMath();
+        }
+
+        function toggleGameHint() {
+            document.getElementById('game-hint').classList.remove('hidden');
+            typesetMath();
+        }
+
+        function answerGame(choice) {
+            const g = gameData[currentGameIdx];
+            const fb = document.getElementById('game-feedback');
+            if (choice === g.ans) {
+                playSound('success');
+                fb.innerHTML = '<span class="text-emerald-600"><i class="fa-solid fa-circle-check"></i> Tepat sekali! Kamu teliti.</span>';
+                currentGameIdx++;
+                if (currentGameIdx >= gameData.length) {
+                    appState.bermainDone = true;
+                    appState.poin += 30;
+                    saveState();
+                    currentGameIdx = 0;
+                    setTimeout(() => {
+                        showToast('Luar biasa! Menu Berlatih terbuka.');
+                        backToHub();
+                    }, 900);
+                } else {
+                    setTimeout(loadGameRound, 900);
+                }
+            } else {
+                playSound('error');
+                fb.innerHTML = '<span class="text-rose-500">Belum tepat, coba klik Petunjuk ya!</span>';
+            }
+        }
+
+        // ==========================================
+        // MODUL 3: BERLATIH
+        // ==========================================
+        const quizQuestions = [
+            { q: 'Jari-jari lingkaran $x^2 + y^2 = 36$ adalah...', opts: ['4', '6', '9', '18'], ans: 1, exp: 'Karena $r^2 = 36$, maka $r = \\sqrt{36} = 6$.' },
+            { q: 'Pusat lingkaran $(x - 3)^2 + (y + 2)^2 = 16$ adalah...', opts: ['(3, 2)', '(-3, 2)', '(3, -2)', '(-3, -2)'], ans: 2, exp: 'Bentuk $(x-a)^2 + (y-b)^2 = r^2$ memiliki pusat $(a,b) = (3, -2)$.' },
+            { q: 'Kedudukan titik $A(0,0)$ terhadap $x^2 + y^2 = 9$ adalah...', opts: ['Di dalam', 'Pada lingkaran', 'Di luar', 'Tidak terdefinisi'], ans: 0, exp: '$0^2 + 0^2 = 0 < 9$, sehingga titik di dalam lingkaran.' },
+            { q: 'Persamaan lingkaran berpusat di $(0,0)$ dengan jari-jari $5$ adalah...', opts: ['$x^2+y^2=5$', '$x^2+y^2=10$', '$x^2+y^2=25$', '$x^2+y^2=50$'], ans: 2, exp: 'Gunakan $x^2 + y^2 = r^2 = 5^2 = 25$.' },
+            { q: 'Jika titik $(4, y)$ terletak pada $x^2 + y^2 = 25$ dengan $y > 0$, maka nilai $y$ adalah...', opts: ['2', '3', '4', '5'], ans: 1, exp: '$16 + y^2 = 25 \\Rightarrow y^2 = 9 \\Rightarrow y = 3$.' }
+        ];
+        let quizIdx = 0, quizScore = 0;
+
+        function renderQuiz() {
+            const c = document.getElementById('quiz-container');
+            if (quizIdx >= quizQuestions.length) {
+                appState.berlatihDone = true;
+                appState.nilaiBerlatih = quizScore;
+                appState.poin += 45;
+                saveState();
+                playSound('success');
+                c.innerHTML = `<div class="text-center py-6 space-y-3">
+                    <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-trophy"></i></div>
+                    <h3 class="text-2xl font-extrabold text-slate-800">Selamat! Latihan Selesai</h3>
+                    <p class="text-slate-600">Nilai kamu: <strong class="text-emerald-600 text-xl">${quizScore} / 100</strong></p>
+                    <p class="text-xs text-slate-500">Sertifikat Penghargaan sudah dapat diunduh di toolbar atas!</p>
+                    <button onclick="openCertificateModal()" class="liquid-btn text-white font-bold px-6 py-3 rounded-xl text-sm">Lihat Sertifikat</button>
+                </div>`;
+                return;
+            }
+            const item = quizQuestions[quizIdx];
+            c.innerHTML = `
+                <p class="text-xs font-bold text-slate-500 mb-2">Soal ${quizIdx + 1} dari ${quizQuestions.length}</p>
+                <div class="text-base sm:text-lg font-bold text-slate-800 mb-4">${item.q}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    ${item.opts.map((o, i) => `<button onclick="checkQuiz(${i})" class="p-3.5 rounded-xl bg-white/80 hover:bg-indigo-50 border border-slate-200 text-left font-semibold text-sm transition">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
+                </div>
+                <div id="quiz-exp" class="hidden p-3.5 rounded-xl bg-sky-50 border border-sky-100 text-sm text-slate-700 mb-3"></div>
+                <button id="quiz-next" onclick="nextQuiz()" class="hidden liquid-btn text-white font-bold px-6 py-2.5 rounded-xl text-sm">Soal Berikutnya</button>
+            `;
+            typesetMath();
+        }
+
+        function checkQuiz(choice) {
+            const item = quizQuestions[quizIdx];
+            const exp = document.getElementById('quiz-exp');
+            if (!exp.classList.contains('hidden')) return;
+            if (choice === item.ans) {
+                quizScore += 20;
+                playSound('success');
+                exp.innerHTML = `<strong class="text-emerald-600">Benar!</strong> ${item.exp}`;
+            } else {
+                playSound('error');
+                exp.innerHTML = `<strong class="text-rose-600">Tetap semangat!</strong> Pembahasan: ${item.exp}`;
+            }
+            document.getElementById('quiz-score').textContent = quizScore;
+            exp.classList.remove('hidden');
+            document.getElementById('quiz-next').classList.remove('hidden');
+            typesetMath();
+        }
+
+        function nextQuiz() { quizIdx++; renderQuiz(); }
+
+        // ==========================================
+        // PROGRES PDF, SERTIFIKAT PNG/PDF, & RESET
+        // ==========================================
+        function openProgressModal() {
+            document.getElementById('prog-nama').textContent = appState.nama || '-';
+            document.getElementById('prog-kelas').textContent = appState.kelas || '-';
+            document.getElementById('prog-poin').textContent = appState.poin;
+            document.getElementById('status-belajar').textContent = appState.belajarDone ? 'Selesai' : 'Belum';
+            document.getElementById('status-bermain').textContent = appState.bermainDone ? 'Selesai' : 'Belum';
+            document.getElementById('status-berlatih').textContent = appState.berlatihDone ? `Selesai (${appState.nilaiBerlatih})` : 'Belum';
+            openModal('modal-progress');
+        }
+
+        async function exportProgressPDF() {
+            const el = document.getElementById('progress-capture-area');
+            const canvas = await html2canvas(el, { scale: 2 });
+            const imgData = canvas.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            pdf.addImage(imgData, 'PNG', 15, 20, 180, 0);
+            pdf.save(`Progres_Belajar_${appState.nama || 'Siswa'}.pdf`);
+        }
+
+        function openCertificateModal() {
+            const unlocked = appState.belajarDone && appState.bermainDone && appState.berlatihDone;
+            document.getElementById('cert-locked-msg').classList.toggle('hidden', unlocked);
+            document.getElementById('cert-unlocked-area').classList.toggle('hidden', !unlocked);
+            if (unlocked) {
+                document.getElementById('cert-nama').textContent = appState.nama;
+                document.getElementById('cert-kelas').textContent = appState.kelas;
+                document.getElementById('cert-nilai').textContent = appState.nilaiBerlatih;
+                document.getElementById('cert-tanggal').textContent = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            }
+            openModal('modal-certificate');
+        }
+
+        async function downloadCertPNG() {
+            const canvas = await html2canvas(document.getElementById('certificate-canvas-area'), { scale: 2 });
+            const link = document.createElement('a');
+            link.download = `Sertifikat_${appState.nama || 'Siswa'}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        async function downloadCertPDF() {
+            const canvas = await html2canvas(document.getElementById('certificate-canvas-area'), { scale: 2 });
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('l', 'mm', 'a4');
+            pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 15, 15, 267, 0);
+            pdf.save(`Sertifikat_${appState.nama || 'Siswa'}.pdf`);
+        }
+
+        function confirmReset() {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+    </script>
+</body>
+</html>
